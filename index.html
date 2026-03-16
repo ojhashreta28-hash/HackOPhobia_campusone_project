@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CampusOne — Student Success OS</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#f0f4ff;
+  --bg2:#e8eeff;
+  --white:#ffffff;
+  --text:#1a1d2e;
+  --muted:#6b7280;
+  --hint:#9ca3af;
+  --border:#e2e8f8;
+  --radius:18px;
+  --radius-sm:12px;
+  --radius-xs:8px;
+  --nav-h:64px;
+  --sidebar-w:230px;
+  --shadow:0 4px 24px rgba(99,102,241,0.1);
+  --shadow-lg:0 8px 40px rgba(99,102,241,0.18);
+
+  --violet:#7c3aed;
+  --violet-light:#ede9fe;
+  --blue:#2563eb;
+  --blue-light:#dbeafe;
+  --cyan:#0891b2;
+  --cyan-light:#cffafe;
+  --green:#059669;
+  --green-light:#d1fae5;
+  --amber:#d97706;
+  --amber-light:#fef3c7;
+  --red:#dc2626;
+  --red-light:#fee2e2;
+  --pink:#db2777;
+  --pink-light:#fce7f3;
+  --orange:#ea580c;
+  --orange-light:#ffedd5;
+
+  --g1:linear-gradient(135deg,#667eea,#764ba2);
+  --g2:linear-gradient(135deg,#f093fb,#f5576c);
+  --g3:linear-gradient(135deg,#4facfe,#00f2fe);
+  --g4:linear-gradient(135deg,#43e97b,#38f9d7);
+  --g5:linear-gradient(135deg,#fa709a,#fee140);
+  --g6:linear-gradient(135deg,#a18cd1,#fbc2eb);
+  --g7:linear-gradient(135deg,#fccb90,#d57eeb);
+  --g8:linear-gradient(135deg,#84fab0,#8fd3f4);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;font-size:14px;line-height:1.6;min-height:100vh;overflow-x:hidden;}
+button{cursor:pointer;font-family:inherit;}
+input,textarea{font-family:inherit;}
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+
+/* ===== NAV ===== */
+#navbar{
+  position:fixed;top:0;left:0;right:0;z-index:300;
+  height:var(--nav-h);
+  background:rgba(255,255,255,0.85);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;
+  padding:0 1.5rem;gap:1.25rem;
+  box-shadow:0 2px 20px rgba(99,102,241,0.07);
+}
+.nav-logo{
+  font-family:'Nunito',sans-serif;
+  font-weight:900;font-size:20px;letter-spacing:-0.5px;
+  background:var(--g1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  flex-shrink:0;
+}
+.nav-links{display:flex;gap:3px;flex:1;}
+.nav-link{
+  background:none;border:none;color:var(--muted);
+  font-size:13px;font-weight:600;
+  padding:7px 14px;border-radius:var(--radius-xs);
+  transition:all .2s;position:relative;
+}
+.nav-link:hover{background:var(--bg);color:var(--text);}
+.nav-link.active{background:var(--violet-light);color:var(--violet);}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:10px;}
+.ai-chip{
+  display:flex;align-items:center;gap:6px;
+  background:var(--g1);
+  color:#fff;font-size:12px;font-weight:700;
+  padding:6px 16px;border-radius:999px;
+  box-shadow:0 4px 12px rgba(124,58,237,0.35);
+  animation:chipGlow 2s ease-in-out infinite alternate;
+}
+@keyframes chipGlow{from{box-shadow:0 4px 12px rgba(124,58,237,0.35);}to{box-shadow:0 4px 20px rgba(124,58,237,0.6);}}
+.ai-dot{width:6px;height:6px;border-radius:50%;background:#fff;animation:pulse 1.5s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.5;transform:scale(.8);}}
+.nav-avatar{width:34px;height:34px;border-radius:50%;background:var(--g2);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;flex-shrink:0;box-shadow:0 3px 10px rgba(245,87,108,0.4);}
+
+/* ===== LAYOUT ===== */
+.layout{display:flex;padding-top:var(--nav-h);min-height:100vh;}
+
+/* ===== SIDEBAR ===== */
+.sidebar{
+  width:var(--sidebar-w);flex-shrink:0;
+  background:var(--white);
+  border-right:1px solid var(--border);
+  padding:1.25rem .75rem 1.25rem;
+  position:fixed;top:var(--nav-h);bottom:0;left:0;
+  overflow-y:auto;display:flex;flex-direction:column;
+  box-shadow:4px 0 20px rgba(99,102,241,0.06);
+}
+.sidebar-section{
+  font-size:10px;font-weight:800;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--hint);
+  padding:0 .75rem;margin:1.25rem 0 .5rem;
+}
+.sidebar-section:first-child{margin-top:0;}
+.sidebar-item{
+  display:flex;align-items:center;gap:10px;
+  width:100%;text-align:left;background:none;border:none;
+  border-radius:var(--radius-xs);padding:9px 12px;
+  color:var(--muted);font-size:13px;font-weight:600;
+  transition:all .2s;position:relative;overflow:hidden;
+}
+.sidebar-item:hover{background:var(--bg);color:var(--text);}
+.sidebar-item.active{color:#fff;}
+.sidebar-item.active::before{content:'';position:absolute;inset:0;border-radius:var(--radius-xs);z-index:0;}
+.sidebar-item>*{position:relative;z-index:1;}
+.s-icon{
+  width:28px;height:28px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;flex-shrink:0;transition:transform .2s;
+}
+.sidebar-item:hover .s-icon{transform:scale(1.1);}
+.sdot{width:7px;height:7px;border-radius:50%;margin-left:auto;flex-shrink:0;animation:sdotPulse 2s infinite;}
+@keyframes sdotPulse{0%,100%{opacity:1;}50%{opacity:.4;}}
+.sdot-red{background:#ef4444;}
+.sdot-amber{background:#f59e0b;}
+
+.sidebar-footer{
+  margin-top:auto;padding-top:1rem;
+  border-top:1px solid var(--border);
+  padding:1rem .75rem 0;
+}
+.sf-card{
+  background:var(--g1);border-radius:var(--radius-sm);
+  padding:.85rem 1rem;display:flex;align-items:center;gap:10px;
+}
+.sf-avatar{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff;flex-shrink:0;}
+.sf-name{font-size:13px;font-weight:700;color:#fff;}
+.sf-meta{font-size:11px;color:rgba(255,255,255,.7);}
+
+/* ===== MAIN ===== */
+.main{margin-left:var(--sidebar-w);flex:1;padding:2rem;min-height:calc(100vh - var(--nav-h));}
+.page{display:none;}
+.page.active{display:block;animation:pageIn .35s cubic-bezier(.34,1.56,.64,1);}
+@keyframes pageIn{from{opacity:0;transform:translateY(14px) scale(.98);}to{opacity:1;transform:translateY(0) scale(1);}}
+
+/* ===== COMMON ===== */
+.page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.75rem;flex-wrap:wrap;gap:1rem;}
+.page-title{font-family:'Nunito',sans-serif;font-size:22px;font-weight:800;letter-spacing:-.3px;color:var(--text);}
+.section-label{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--hint);margin-bottom:.85rem;}
+
+/* CARDS */
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:1.35rem;box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s;}
+.card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg);}
+.card+.card{margin-top:1rem;}
+.card-title{font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:space-between;margin-bottom:1.1rem;flex-wrap:wrap;gap:.5rem;}
+
+/* GRADIENT CARDS */
+.gcard{border-radius:var(--radius);padding:1.35rem;color:#fff;position:relative;overflow:hidden;box-shadow:var(--shadow-lg);transition:transform .2s;}
+.gcard:hover{transform:translateY(-3px) scale(1.01);}
+.gcard::after{content:'';position:absolute;top:-30%;right:-20%;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.12);pointer-events:none;}
+.gcard::before{content:'';position:absolute;bottom:-40%;left:-10%;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.07);pointer-events:none;}
+
+/* BADGES */
+.badge{font-size:10px;font-weight:800;padding:3px 10px;border-radius:999px;display:inline-flex;align-items:center;white-space:nowrap;letter-spacing:.02em;}
+.badge-green{background:var(--green-light);color:var(--green);}
+.badge-amber{background:var(--amber-light);color:var(--amber);}
+.badge-red{background:var(--red-light);color:var(--red);}
+.badge-blue{background:var(--blue-light);color:var(--blue);}
+.badge-violet{background:var(--violet-light);color:var(--violet);}
+
+/* BUTTONS */
+.btn{border:none;border-radius:var(--radius-sm);padding:9px 20px;font-size:13px;font-weight:700;transition:all .2s;}
+.btn-primary{background:var(--g1);color:#fff;box-shadow:0 4px 14px rgba(124,58,237,.35);}
+.btn-primary:hover{box-shadow:0 6px 20px rgba(124,58,237,.5);transform:translateY(-1px);}
+.btn-ghost{background:var(--bg);color:var(--text);border:1.5px solid var(--border);}
+.btn-ghost:hover{background:var(--bg2);}
+.btn:disabled{opacity:.4;cursor:not-allowed;}
+
+/* GRIDS */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem;}
+.grid-3{display:grid;grid-template-columns:1.5fr 1fr;gap:1.1rem;}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:.9rem;}
+.grid-auto{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1.1rem;}
+
+/* STAT CARDS */
+.stat-card{border-radius:var(--radius);padding:1.25rem;color:#fff;position:relative;overflow:hidden;box-shadow:var(--shadow-lg);transition:all .25s;cursor:default;}
+.stat-card:hover{transform:translateY(-4px) scale(1.02);box-shadow:0 12px 40px rgba(0,0,0,.15);}
+.stat-card::after{content:'';position:absolute;top:-20%;right:-15%;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.15);pointer-events:none;}
+.stat-label{font-size:11px;font-weight:700;opacity:.85;text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px;}
+.stat-val{font-family:'Nunito',sans-serif;font-size:32px;font-weight:900;letter-spacing:-1px;line-height:1;}
+.stat-sub{font-size:12px;opacity:.8;margin-top:5px;}
+
+/* ALERTS */
+.alert-item{display:flex;gap:10px;align-items:flex-start;padding:11px 14px;border-radius:var(--radius-sm);border:1.5px solid transparent;margin-bottom:8px;transition:transform .15s;}
+.alert-item:last-child{margin-bottom:0;}
+.alert-item:hover{transform:translateX(3px);}
+.alert-item.urgent{background:#fff5f5;border-color:#fecaca;}
+.alert-item.warn{background:#fffbeb;border-color:#fde68a;}
+.alert-item.info{background:#f0fdf4;border-color:#bbf7d0;}
+.alert-icon{font-size:16px;flex-shrink:0;margin-top:1px;}
+.alert-text{font-size:12px;line-height:1.55;color:var(--text);}
+.alert-time{font-size:10px;color:var(--hint);margin-top:3px;font-weight:600;}
+
+/* BARS */
+.bar-wrap{background:var(--bg);border-radius:999px;height:8px;overflow:hidden;flex:1;position:relative;}
+.bar-fill{height:100%;border-radius:999px;transition:width 1.2s cubic-bezier(.34,1.56,.64,1);position:relative;}
+.bar-fill::after{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.4),rgba(255,255,255,0));animation:shimmer 2s infinite;}
+@keyframes shimmer{from{transform:translateX(-100%);}to{transform:translateX(400%);}}
+.bar-row{display:flex;align-items:center;gap:12px;margin-bottom:11px;}
+.bar-label{font-size:12px;font-weight:600;color:var(--muted);width:88px;flex-shrink:0;}
+.bar-pct{font-size:12px;font-weight:800;width:36px;text-align:right;flex-shrink:0;}
+
+/* ===== TIMETABLE ===== */
+.tt-wrapper{overflow-x:auto;border-radius:var(--radius);box-shadow:var(--shadow);}
+.tt-grid{display:grid;grid-template-columns:70px repeat(5,1fr);background:var(--white);border-radius:var(--radius);overflow:hidden;min-width:540px;}
+.tt-head{background:var(--bg);padding:11px 8px;font-size:11px;font-weight:800;text-align:center;color:var(--muted);border-bottom:1.5px solid var(--border);text-transform:uppercase;letter-spacing:.07em;}
+.tt-time{background:var(--bg);padding:8px 4px;font-size:10px;font-weight:700;color:var(--hint);text-align:center;border-right:1px solid var(--border);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:center;}
+.tt-cell{border-bottom:1px solid var(--border);border-right:1px solid var(--border);padding:6px;min-height:62px;}
+.tt-class{border-radius:8px;padding:7px 9px;height:100%;font-size:11px;font-weight:700;line-height:1.3;transition:transform .15s;}
+.tt-class:hover{transform:scale(1.04);}
+.tt-class small{display:block;font-size:10px;font-weight:500;opacity:.75;margin-top:2px;}
+
+/* ===== ATTENDANCE ===== */
+.att-card{background:var(--white);border:1.5px solid var(--border);border-radius:var(--radius);padding:1.35rem;box-shadow:var(--shadow);transition:all .2s;position:relative;overflow:hidden;}
+.att-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);}
+.att-card-accent{position:absolute;top:0;left:0;right:0;height:4px;border-radius:var(--radius) var(--radius) 0 0;}
+.att-subject-name{font-family:'Nunito',sans-serif;font-weight:800;font-size:15px;margin-bottom:2px;margin-top:6px;}
+.att-subject-meta{font-size:11px;color:var(--hint);font-weight:600;margin-bottom:1rem;}
+.att-big{font-family:'Nunito',sans-serif;font-size:44px;font-weight:900;letter-spacing:-2px;line-height:1;}
+.att-big-label{font-size:11px;color:var(--muted);font-weight:600;margin:4px 0 .9rem;}
+.att-track{background:var(--bg);border-radius:999px;height:8px;margin-bottom:.9rem;overflow:hidden;}
+.att-fill{height:100%;border-radius:999px;}
+.att-mini-grid{display:flex;justify-content:space-between;margin-bottom:.75rem;}
+.att-mini{text-align:center;}
+.att-mini-n{font-weight:800;font-size:15px;}
+.att-mini-l{font-size:10px;color:var(--hint);font-weight:600;}
+.att-budget{border-radius:var(--radius-xs);padding:8px 12px;font-size:12px;font-weight:700;}
+.att-budget.safe{background:var(--green-light);color:var(--green);}
+.att-budget.danger{background:var(--red-light);color:var(--red);}
+.att-budget.warn{background:var(--amber-light);color:var(--amber);}
+
+/* ===== PLANNER ===== */
+.planner-week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-bottom:1.35rem;}
+.planner-day{background:var(--white);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:9px;min-height:100px;transition:all .2s;box-shadow:0 2px 10px rgba(99,102,241,.05);}
+.planner-day:hover{transform:translateY(-2px);box-shadow:var(--shadow);}
+.planner-day.today{border-color:var(--violet);box-shadow:0 4px 16px rgba(124,58,237,.2);}
+.planner-day-lbl{font-size:10px;font-weight:800;text-transform:uppercase;text-align:center;margin-bottom:7px;color:var(--muted);}
+.planner-day.today .planner-day-lbl{color:var(--violet);}
+.planner-task{font-size:10px;font-weight:700;padding:4px 7px;border-radius:6px;margin-bottom:4px;line-height:1.3;}
+
+/* ===== CHAT ===== */
+.chat-container{background:var(--white);border:1.5px solid var(--border);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;height:calc(100vh - 210px);max-height:640px;box-shadow:var(--shadow);}
+.chat-header{padding:1rem 1.25rem;border-bottom:1px solid var(--border);background:var(--bg);display:flex;align-items:center;gap:10px;}
+.chat-header-icon{width:36px;height:36px;border-radius:10px;background:var(--g1);display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 4px 12px rgba(124,58,237,.3);}
+.chat-header-title{font-family:'Nunito',sans-serif;font-weight:800;font-size:14px;}
+.chat-header-sub{font-size:11px;color:var(--hint);font-weight:600;}
+.chat-messages{flex:1;overflow-y:auto;padding:1.25rem;display:flex;flex-direction:column;gap:14px;}
+.msg{max-width:78%;padding:12px 16px;border-radius:16px;font-size:13px;line-height:1.6;animation:msgIn .25s ease;}
+@keyframes msgIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.msg-user{background:var(--g1);color:#fff;align-self:flex-end;border-bottom-right-radius:4px;box-shadow:0 4px 12px rgba(124,58,237,.25);}
+.msg-ai{background:var(--bg);border:1.5px solid var(--border);align-self:flex-start;color:var(--text);border-bottom-left-radius:4px;}
+.msg-ai-name{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px;background:var(--g1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.typing{display:flex;gap:5px;padding:2px 0;}
+.typing span{width:7px;height:7px;background:var(--violet);border-radius:50%;animation:bounce 1.2s infinite;}
+.typing span:nth-child(2){animation-delay:.2s;}
+.typing span:nth-child(3){animation-delay:.4s;}
+@keyframes bounce{0%,80%,100%{transform:translateY(0);}40%{transform:translateY(-7px);}}
+.chat-chips{display:flex;flex-wrap:wrap;gap:7px;padding:0 1.25rem .9rem;}
+.chip{background:var(--white);border:1.5px solid var(--border);color:var(--muted);font-size:11px;font-weight:600;padding:6px 13px;border-radius:999px;transition:all .2s;box-shadow:0 2px 8px rgba(99,102,241,.06);}
+.chip:hover{border-color:var(--violet);color:var(--violet);background:var(--violet-light);transform:translateY(-1px);}
+.chat-input-row{display:flex;gap:9px;padding:1rem 1.25rem;border-top:1px solid var(--border);background:var(--bg);}
+.chat-input{flex:1;background:var(--white);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:11px 16px;color:var(--text);font-size:13px;outline:none;transition:all .2s;box-shadow:0 2px 8px rgba(99,102,241,.05);}
+.chat-input:focus{border-color:var(--violet);box-shadow:0 0 0 3px rgba(124,58,237,.12);}
+.chat-send{background:var(--g1);color:#fff;border:none;border-radius:var(--radius-sm);padding:11px 22px;font-weight:800;font-size:13px;transition:all .2s;box-shadow:0 4px 12px rgba(124,58,237,.3);}
+.chat-send:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(124,58,237,.4);}
+.chat-send:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+
+/* ===== HEATMAP ===== */
+.heatmap-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;margin-bottom:1.35rem;}
+.topic-cell{border-radius:var(--radius-sm);padding:14px;text-align:center;cursor:pointer;transition:all .2s;box-shadow:0 2px 10px rgba(0,0,0,.06);}
+.topic-cell:hover{transform:scale(1.07) translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.12);}
+.topic-cell-name{font-size:11px;font-weight:700;margin-bottom:5px;line-height:1.3;}
+.topic-cell-score{font-family:'Nunito',sans-serif;font-size:24px;font-weight:900;}
+.topic-cell-lbl{font-size:10px;font-weight:700;opacity:.75;margin-top:2px;text-transform:uppercase;letter-spacing:.05em;}
+.topic-strong{background:linear-gradient(135deg,#d1fae5,#a7f3d0);color:#065f46;border:1.5px solid #6ee7b7;}
+.topic-avg{background:linear-gradient(135deg,#fef3c7,#fde68a);color:#92400e;border:1.5px solid #fcd34d;}
+.topic-weak{background:linear-gradient(135deg,#fee2e2,#fecaca);color:#991b1b;border:1.5px solid #fca5a5;}
+
+/* ===== PLACEMENT ===== */
+.roadmap{position:relative;padding-left:2rem;}
+.roadmap::before{content:'';position:absolute;left:10px;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--violet),var(--cyan));border-radius:3px;}
+.roadmap-sem{margin-bottom:1.6rem;position:relative;}
+.roadmap-sem::before{content:'';position:absolute;left:-26px;top:3px;width:14px;height:14px;border-radius:50%;border:3px solid var(--border);background:var(--white);transition:all .3s;}
+.roadmap-sem.done::before{background:var(--g4);border-color:transparent;box-shadow:0 0 0 3px rgba(67,233,123,.2);}
+.roadmap-sem.curr::before{background:var(--g5);border-color:transparent;box-shadow:0 0 0 4px rgba(250,112,154,.25);animation:currPulse 2s infinite;}
+@keyframes currPulse{0%,100%{box-shadow:0 0 0 4px rgba(250,112,154,.25);}50%{box-shadow:0 0 0 7px rgba(250,112,154,.1);}}
+.roadmap-sem-title{font-family:'Nunito',sans-serif;font-size:13px;font-weight:800;margin-bottom:7px;}
+.roadmap-task{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:7px;margin-bottom:5px;font-weight:600;}
+.roadmap-task.done{color:var(--green);}
+.roadmap-task.active{color:var(--orange);}
+.ring-wrap{position:relative;width:86px;height:86px;flex-shrink:0;}
+.ring-wrap svg{transform:rotate(-90deg);}
+.ring-val{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Nunito',sans-serif;font-size:17px;font-weight:900;background:var(--g1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.company-row{display:flex;justify-content:space-between;align-items:center;padding:10px 13px;background:var(--bg);border-radius:var(--radius-xs);margin-bottom:7px;font-size:13px;font-weight:600;border:1px solid var(--border);transition:all .2s;}
+.company-row:hover{background:var(--bg2);transform:translateX(3px);}
+
+/* ===== WELLNESS ===== */
+.mood-week{display:flex;gap:8px;margin-bottom:1.35rem;}
+.mood-day{flex:1;background:var(--white);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:10px 6px;text-align:center;transition:all .2s;box-shadow:0 2px 8px rgba(99,102,241,.05);}
+.mood-day:hover{transform:translateY(-2px);}
+.mood-day.today{border-color:var(--violet);background:var(--violet-light);box-shadow:0 4px 14px rgba(124,58,237,.18);}
+.mood-day-lbl{font-size:10px;font-weight:800;color:var(--hint);text-transform:uppercase;margin-bottom:6px;letter-spacing:.05em;}
+.mood-day.today .mood-day-lbl{color:var(--violet);}
+.mood-emoji{font-size:20px;}
+.mood-btns{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:1.35rem;}
+.mood-btn{background:var(--white);border:2px solid var(--border);border-radius:var(--radius-sm);padding:12px 18px;display:flex;flex-direction:column;align-items:center;gap:5px;transition:all .2s;box-shadow:0 2px 8px rgba(99,102,241,.06);}
+.mood-btn:hover{transform:translateY(-3px) scale(1.05);box-shadow:var(--shadow);}
+.mood-btn.selected{border-color:var(--violet);background:var(--violet-light);transform:translateY(-3px) scale(1.05);box-shadow:0 6px 20px rgba(124,58,237,.25);}
+.mood-btn span{font-size:11px;font-weight:700;color:var(--muted);}
+.mood-btn.selected span{color:var(--violet);}
+.wellness-tip{background:linear-gradient(135deg,var(--violet-light),var(--blue-light));border:1.5px solid #c4b5fd;border-radius:var(--radius-sm);padding:1rem 1.25rem;font-size:13px;line-height:1.6;margin-bottom:1rem;display:none;animation:msgIn .3s ease;}
+.wellness-tip-lbl{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px;color:var(--violet);}
+
+/* RESPONSIVE */
+@media(max-width:960px){.sidebar{display:none;}.main{margin-left:0;}.grid-4{grid-template-columns:repeat(2,1fr);}.grid-3,.grid-2{grid-template-columns:1fr;}}
+@media(max-width:600px){.nav-links{display:none;}.planner-week{grid-template-columns:repeat(4,1fr);}}
+
+/* INTERACTIVE HOVER EFFECTS */
+.interactive-card{transition:all .25s cubic-bezier(.34,1.56,.64,1);}
+.interactive-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg);}
+</style>
+</head>
+<body>
+
+<nav id="navbar">
+  <div class="nav-logo">CampusOne</div>
+  <div class="nav-links">
+    <button class="nav-link active" data-page="dashboard">⚡ Dashboard</button>
+    <button class="nav-link" data-page="doubt">💬 AI Tutor</button>
+    <button class="nav-link" data-page="placement">🎯 Placement</button>
+    <button class="nav-link" data-page="wellness">🧘 Wellness</button>
+  </div>
+  <div class="nav-right">
+    <div class="ai-chip"><div class="ai-dot"></div> AI Active</div>
+    <div class="nav-avatar">SO</div>
+  </div>
+</nav>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-section">Overview</div>
+    <button class="sidebar-item active" data-page="dashboard" style="--si-bg:var(--g1)"><span class="s-icon" style="background:var(--violet-light);">⚡</span> Dashboard</button>
+
+    <div class="sidebar-section">Academics</div>
+    <button class="sidebar-item" data-page="timetable"><span class="s-icon" style="background:#dbeafe;">🗓</span> Timetable</button>
+    <button class="sidebar-item" data-page="attendance"><span class="s-icon" style="background:#fce7f3;">📋</span> Attendance <i class="sdot sdot-amber"></i></button>
+    <button class="sidebar-item" data-page="planner"><span class="s-icon" style="background:#d1fae5;">📚</span> Planner</button>
+    <button class="sidebar-item" data-page="doubt"><span class="s-icon" style="background:var(--violet-light);">💬</span> AI Tutor</button>
+    <button class="sidebar-item" data-page="weaktopics"><span class="s-icon" style="background:#ffedd5;">📊</span> Weak Topics <i class="sdot sdot-red"></i></button>
+
+    <div class="sidebar-section">Career</div>
+    <button class="sidebar-item" data-page="placement"><span class="s-icon" style="background:#cffafe;">🎯</span> Placement</button>
+
+    <div class="sidebar-section">Wellbeing</div>
+    <button class="sidebar-item" data-page="wellness"><span class="s-icon" style="background:#fce7f3;">🧘</span> Wellness</button>
+    <button class="sidebar-item" data-page="alerts"><span class="s-icon" style="background:#fee2e2;">🔔</span> Alerts <i class="sdot sdot-red"></i></button>
+
+    <div class="sidebar-footer">
+      <div class="sf-card">
+        <div class="sf-avatar">SO</div>
+        <div><div class="sf-name">Shreta Ojha</div><div class="sf-meta">CSE AIML · Sem 1</div></div>
+      </div>
+    </div>
+  </aside>
+  <main class="main" id="mainContent"></main>
+</div>
+
+<script>
+// ===================== DATA =====================
+const DATA={
+  stats:{attendance:74,attendanceTrend:-2,placement:62,placementTrend:8,plannerDone:5,plannerTotal:8,moodScore:6.2},
+  attendance:[
+    {subject:"Data Structures & Algorithms",code:"CSE301",faculty:"Dr. P. Sharma",pct:82,present:36,absent:8,total:44,grad:"linear-gradient(135deg,#43e97b,#38f9d7)"},
+    {subject:"Operating Systems",code:"CSE305",faculty:"Dr. K. Mishra",pct:68,present:28,absent:13,total:41,grad:"linear-gradient(135deg,#f093fb,#f5576c)",status:"danger"},
+    {subject:"Database Management Systems",code:"CSE302",faculty:"Dr. R. Gupta",pct:79,present:33,absent:9,total:42,grad:"linear-gradient(135deg,#4facfe,#00f2fe)"},
+    {subject:"Computer Networks",code:"CSE304",faculty:"Dr. A. Singh",pct:71,present:30,absent:12,total:42,grad:"linear-gradient(135deg,#fccb90,#d57eeb)",status:"warn"},
+    {subject:"Theory of Computation",code:"CSE303",faculty:"Dr. N. Verma",pct:88,present:38,absent:5,total:43,grad:"linear-gradient(135deg,#a18cd1,#fbc2eb)"}
+  ],
+  timetable:{
+    times:["9–10","10–11","11–12","2–3","3–4"],days:["Mon","Tue","Wed","Thu","Fri"],
+    slots:[
+      [{n:"DSA",r:"LH-3",c:"dsa"},{n:"DBMS",r:"LH-1",c:"dbms"},{n:"DSA",r:"LH-3",c:"dsa"},{n:"CN",r:"Lab-2",c:"cn"},null],
+      [null,{n:"OS",r:"LH-2",c:"os"},{n:"DBMS",r:"LH-1",c:"dbms"},null,{n:"OS",r:"LH-2",c:"os"}],
+      [{n:"OS",r:"LH-1",c:"os"},null,{n:"TOC",r:"LH-4",c:"toc"},{n:"DSA",r:"Lab-1",c:"dsa"},{n:"CN",r:"LH-3",c:"cn"}],
+      [{n:"CN",r:"Lab-2",c:"cn"},{n:"TOC",r:"LH-4",c:"toc"},null,{n:"OS",r:"LH-2",c:"os"},{n:"DBMS",r:"Lab-3",c:"dbms"}],
+      [{n:"TOC",r:"LH-4",c:"toc"},null,{n:"CN",r:"LH-3",c:"cn"},null,{n:"TOC",r:"LH-4",c:"toc"}]
+    ]
+  },
+  todayClasses:[
+    {time:"9:00–10:00",name:"Data Structures & Algorithms",room:"LH-3",grad:"linear-gradient(135deg,#43e97b,#38f9d7)"},
+    {time:"11:00–12:00",name:"Operating Systems",room:"LH-1",grad:"linear-gradient(135deg,#f093fb,#f5576c)"},
+    {time:"2:00–3:00",name:"Computer Networks",room:"Lab-2",grad:"linear-gradient(135deg,#fccb90,#d57eeb)"}
+  ],
+  planner:{
+    days:["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],todayIdx:0,
+    tasks:[
+      [{t:"DSA Trees",c:"#7c3aed","bg":"#ede9fe"},{t:"OS Revision",c:"#dc2626","bg":"#fee2e2"}],
+      [{t:"DBMS ER",c:"#2563eb","bg":"#dbeafe"},{t:"TOC DFA",c:"#7c3aed","bg":"#ede9fe"}],
+      [{t:"CN TCP/IP",c:"#d97706","bg":"#fef3c7"},{t:"DSA Graphs",c:"#059669","bg":"#d1fae5"}],
+      [{t:"OS Deadlock",c:"#dc2626","bg":"#fee2e2"}],
+      [{t:"DBMS SQL",c:"#2563eb","bg":"#dbeafe"},{t:"CN Routing",c:"#d97706","bg":"#fef3c7"}],
+      [{t:"Mock Test",c:"#db2777","bg":"#fce7f3"}],
+      [{t:"Revision",c:"#059669","bg":"#d1fae5"}]
+    ]
+  },
+  weakTopics:[
+    {name:"Process Scheduling",score:34,level:"weak"},{name:"TCP/IP Headers",score:42,level:"weak"},{name:"NFA Conversion",score:48,level:"weak"},
+    {name:"B+ Trees",score:58,level:"avg"},{name:"Memory Management",score:62,level:"avg"},{name:"SQL Joins",score:65,level:"avg"},{name:"Routing Algorithms",score:67,level:"avg"},
+    {name:"Sorting Algorithms",score:88,level:"strong"},{name:"ER Diagrams",score:84,level:"strong"},{name:"Graph DFS/BFS",score:81,level:"strong"},{name:"Regular Expressions",score:79,level:"strong"},{name:"Indexing",score:76,level:"strong"}
+  ],
+  placement:{
+    readiness:62,track:"SDE Track",
+    semesters:[
+      {label:"Sem 1–2 · Foundation",status:"done",tasks:[{text:"Learn C++ / Python basics",done:true},{text:"Set up GitHub profile",done:true},{text:"Build first mini project",done:true}]},
+      {label:"Sem 3–4 · DSA & CS Core",status:"done",tasks:[{text:"DSA — Arrays, Trees, Graphs",done:true},{text:"OS + DBMS fundamentals",done:true},{text:"LeetCode Easy — 50 done",done:true}]},
+      {label:"Sem 1 · Current ← You are here",status:"curr",tasks:[{text:"LeetCode Medium — 35/100",done:true},{text:"Resume draft (due this week)",active:true},{text:"System design intro",done:false},{text:"Open source contribution",done:false}]},
+      {label:"Sem 6 · Interview Prep",status:"",tasks:[{text:"LeetCode Medium — 100 done",done:false},{text:"5 mock interviews",done:false},{text:"CP Rating 1200+",done:false}]},
+      {label:"Sem 7 · Placement Season",status:"",tasks:[{text:"Apply to 30+ companies",done:false},{text:"Pre-placement offers",done:false},{text:"Final interview rounds",done:false}]}
+    ],
+    companies:[{name:"Google",level:"Reach",badge:"red"},{name:"Microsoft",level:"Stretch",badge:"amber"},{name:"Amazon",level:"Stretch",badge:"amber"},{name:"Infosys / Wipro",level:"Target",badge:"green"},{name:"TCS NQT",level:"Safe",badge:"green"}]
+  },
+  alerts:{
+    urgent:[{icon:"⚠️",text:"OS Attendance Critical — You are at 68%, below the 75% minimum. Attend next 6 classes without missing any.",time:"Today, 8:12 AM"},{icon:"📝",text:"DBMS Assignment Due Tomorrow — ER diagram section incomplete. Estimated 2 hours of work remaining.",time:"Today, 7:00 AM"}],
+    warn:[{icon:"🎯",text:"Placement Milestone Overdue — Resume draft was due last week. Your readiness score is affected.",time:"Yesterday, 6:00 PM"},{icon:"📊",text:"Weak Topic Alert — Process Scheduling score dropped to 34% after last quiz.",time:"2 days ago"},{icon:"🧘",text:"Stress Trend Detected — You logged low mood 2 of 3 days this week.",time:"3 days ago"}],
+    info:[{icon:"🎉",text:"Study Streak! — You've completed your planner tasks 4 days in a row. Keep it up!",time:"Today, 9:00 AM"},{icon:"🏛",text:"Campus Update — Mid-sem exams scheduled for April 1–10. Planner updated automatically.",time:"2 days ago"}]
+  },
+  wellness:{
+    week:[{day:"Mon",emoji:"😊"},{day:"Tue",emoji:"😐"},{day:"Wed",emoji:"😔"},{day:"Thu",emoji:"😊"},{day:"Fri",emoji:"😊"},{day:"Today",emoji:"?",isToday:true},{day:"Sun",emoji:"—"}],
+    moodOptions:[{emoji:"😄",label:"Great"},{emoji:"😊",label:"Good"},{emoji:"😐",label:"Okay"},{emoji:"😔",label:"Low"},{emoji:"😰",label:"Stressed"}],
+    moodTips:{"😄":"Fantastic energy today! Tackle your hardest topic — Process Scheduling. High mood = peak retention. You've got this! 🚀","😊":"Solid day ahead! Stick to your planner and maybe sneak in one extra LeetCode problem for the placement roadmap.","😐":"Okay days are still progress days! Start with something familiar to build momentum, then level up.","😔":"Low days happen to everyone. Walk for 20 mins, eat well, sleep by 11 PM. Study just 45 focused minutes. 💙","😰":"Stress is valid — you're doing a lot. Talk to a friend or the campus counsellor. Take it one hour at a time. 🫂"},
+    stressMetrics:[{label:"Sleep Quality",val:60,color:"#3b82f6",grad:"linear-gradient(90deg,#60a5fa,#3b82f6)",display:"6/10"},{label:"Study Stress",val:75,color:"#f59e0b",grad:"linear-gradient(90deg,#fbbf24,#f59e0b)",display:"7.5"},{label:"Mood Average",val:62,color:"#8b5cf6",grad:"linear-gradient(90deg,#a78bfa,#8b5cf6)",display:"6.2"}]
+  },
+  chatSuggestions:["What is a linked list?","Explain binary search","Stack vs Queue difference","What is BFS and DFS?","Explain sorting algorithms"]
+};
+
+// ===================== ROUTER =====================
+const ChatState={history:[],isLoading:false};
+const App={
+  navigate(id){
+    document.querySelectorAll('[data-page]').forEach(b=>{
+      const isActive=b.dataset.page===id;
+      b.classList.toggle('active',isActive);
+      if(b.classList.contains('sidebar-item')){
+        b.style.background=isActive?'var(--g1)':'';
+        b.style.color=isActive?'#fff':'';
+        b.style.boxShadow=isActive?'0 4px 14px rgba(124,58,237,.3)':'';
+      }
+    });
+    const main=document.getElementById('mainContent');
+    main.innerHTML=`<div class="page active" id="page-${id}"></div>`;
+    const pages={dashboard:renderDashboard,timetable:renderTimetable,attendance:renderAttendance,planner:renderPlanner,doubt:renderDoubt,weaktopics:renderWeakTopics,placement:renderPlacement,wellness:renderWellness,alerts:renderAlerts};
+    if(pages[id])pages[id]();
+  },
+  init(){
+    document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>this.navigate(b.dataset.page)));
+    this.navigate('dashboard');
+  }
+};
+
+// ===================== TIMETABLE COLORS =====================
+const TT={
+  dsa:{bg:"#d1fae5",c:"#065f46"},dbms:{bg:"#dbeafe",c:"#1e40af"},
+  os:{bg:"#fee2e2",c:"#991b1b"},cn:{bg:"#fef3c7",c:"#92400e"},toc:{bg:"#ede9fe",c:"#5b21b6"}
+};
+
+// ===================== DASHBOARD =====================
+function renderDashboard(){
+  const el=document.getElementById('page-dashboard');
+  el.innerHTML=`
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:2rem;flex-wrap:wrap;gap:1rem;">
+      <div>
+        <h1 style="font-family:'Nunito',sans-serif;font-size:26px;font-weight:900;letter-spacing:-.5px;color:var(--text);">Good morning, Shreta! 👋</h1>
+        <p style="font-size:14px;color:var(--muted);margin-top:5px;font-weight:500;">Monday, 16 March 2026 &nbsp;·&nbsp; ${DATA.todayClasses.length} classes today &nbsp;·&nbsp; <span style="color:#dc2626;font-weight:700;">2 alerts need attention</span></p>
+      </div>
+    </div>
+
+    <div class="grid-4" style="margin-bottom:1.5rem;">
+      <div class="stat-card" style="background:var(--g1);">
+        <div class="stat-label">Overall Attendance</div>
+        <div class="stat-val">${DATA.stats.attendance}%</div>
+        <div class="stat-sub">↓ ${Math.abs(DATA.stats.attendanceTrend)}% this week</div>
+      </div>
+      <div class="stat-card" style="background:var(--g4);">
+        <div class="stat-label">Placement Readiness</div>
+        <div class="stat-val">${DATA.stats.placement}%</div>
+        <div class="stat-sub">↑ ${DATA.stats.placementTrend}% this month</div>
+      </div>
+      <div class="stat-card" style="background:var(--g3);">
+        <div class="stat-label">Study Plan</div>
+        <div class="stat-val">${DATA.stats.plannerDone}/${DATA.stats.plannerTotal}</div>
+        <div class="stat-sub">tasks done today</div>
+      </div>
+      <div class="stat-card" style="background:var(--g5);">
+        <div class="stat-label">Mood Score</div>
+        <div class="stat-val">${DATA.stats.moodScore}</div>
+        <div class="stat-sub">avg this week / 10</div>
+      </div>
+    </div>
+
+    <div class="grid-3" style="margin-bottom:1.25rem;">
+      <div class="card">
+        <div class="card-title">Today's Classes <span class="badge badge-green">${DATA.todayClasses.length} today</span></div>
+        ${DATA.todayClasses.map(c=>`
+          <div class="interactive-card" style="display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:var(--radius-sm);border:1.5px solid var(--border);margin-bottom:8px;background:var(--white);cursor:default;">
+            <div style="width:36px;height:36px;border-radius:10px;background:${c.grad};flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;">📖</div>
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${c.name}</div>
+              <div style="font-size:11px;color:var(--hint);font-weight:600;">${c.time}</div>
+            </div>
+            <div style="font-size:11px;color:var(--muted);background:var(--bg);padding:3px 9px;border-radius:6px;font-weight:700;">${c.room}</div>
+          </div>`).join('')}
+      </div>
+      <div class="card">
+        <div class="card-title">Smart Alerts <span class="badge badge-red">2 urgent</span></div>
+        ${[...DATA.alerts.urgent.slice(0,1).map(a=>({...a,type:'urgent'})),...DATA.alerts.warn.slice(0,1).map(a=>({...a,type:'warn'})),...DATA.alerts.info.slice(0,1).map(a=>({...a,type:'info'}))].map(a=>`
+          <div class="alert-item ${a.type}"><div class="alert-icon">${a.icon}</div><div><div class="alert-text">${a.text}</div><div class="alert-time">${a.time}</div></div></div>`).join('')}
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Subject Attendance <span class="badge badge-amber">2 at risk</span></div>
+        ${DATA.attendance.map(s=>{
+          const color=s.pct>=75?'#059669':s.pct>=70?'#d97706':'#dc2626';
+          const grad=s.pct>=75?'linear-gradient(90deg,#43e97b,#38f9d7)':s.pct>=70?'linear-gradient(90deg,#fccb90,#d57eeb)':'linear-gradient(90deg,#f093fb,#f5576c)';
+          return`<div class="bar-row">
+            <div class="bar-label">${s.subject.split(' ').slice(0,2).join(' ')}</div>
+            <div class="bar-wrap"><div class="bar-fill" style="width:${s.pct}%;background:${grad};"></div></div>
+            <div class="bar-pct" style="color:${color};">${s.pct}%</div>
+          </div>`;}).join('')}
+      </div>
+      <div class="card">
+        <div class="card-title">Placement Readiness</div>
+        <div style="display:flex;gap:1.25rem;align-items:center;margin-bottom:1rem;">
+          <div class="ring-wrap">
+            <svg width="86" height="86" viewBox="0 0 86 86">
+              <circle cx="43" cy="43" r="36" fill="none" stroke="var(--bg)" stroke-width="9"/>
+              <circle cx="43" cy="43" r="36" fill="none" stroke="url(#rg)" stroke-width="9" stroke-dasharray="226" stroke-dashoffset="${226-(226*DATA.stats.placement/100)}" stroke-linecap="round"/>
+              <defs><linearGradient id="rg" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#667eea"/><stop offset="100%" stop-color="#764ba2"/></linearGradient></defs>
+            </svg>
+            <div class="ring-val">${DATA.stats.placement}%</div>
+          </div>
+          <div style="flex:1;">
+            ${[{text:"GitHub profile setup",done:true},{text:"DSA basics (75/100)",done:true},{text:"Resume draft",active:true},{text:"Mock interviews",done:false},{text:"CP rating 1200+",done:false}].map(m=>`
+              <div style="display:flex;align-items:center;gap:8px;font-size:12px;margin-bottom:6px;font-weight:600;">
+                <div style="width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;font-weight:800;
+                  background:${m.done?'linear-gradient(135deg,#43e97b,#38f9d7)':m.active?'linear-gradient(135deg,#fa709a,#fee140)':'var(--bg)'};
+                  color:${m.done?'#fff':m.active?'#fff':'var(--hint)'};">
+                  ${m.done?'✓':m.active?'~':'○'}
+                </div>
+                <span style="color:${m.done?'var(--text)':m.active?'#ea580c':'var(--hint)'};">${m.text}</span>
+              </div>`).join('')}
+          </div>
+        </div>
+        <button class="btn btn-primary" style="width:100%;font-size:13px;" onclick="App.navigate('placement')">View Full Roadmap →</button>
+      </div>
+    </div>`;
+}
+
+// ===================== TIMETABLE =====================
+function renderTimetable(){
+  const {times,days,slots}=DATA.timetable;
+  let g=`<div class="tt-head"></div>${days.map(d=>`<div class="tt-head">${d}</div>`).join('')}`;
+  times.forEach((t,ri)=>{
+    g+=`<div class="tt-time">${t}</div>`;
+    days.forEach((_,ci)=>{
+      const cell=slots[ri][ci];
+      g+=cell?`<div class="tt-cell"><div class="tt-class" style="background:${TT[cell.c].bg};color:${TT[cell.c].c};">${cell.n}<small>${cell.r}</small></div></div>`:`<div class="tt-cell"></div>`;
+    });
+  });
+  document.getElementById('page-timetable').innerHTML=`
+    <div class="page-header"><div class="page-title">Weekly Timetable</div><span class="badge badge-violet" style="font-size:12px;padding:5px 14px;">Sem 1 · CSE AIML</span></div>
+    <div class="tt-wrapper"><div class="tt-grid">${g}</div></div>
+    <div style="display:flex;gap:1rem;margin-top:1.25rem;flex-wrap:wrap;background:var(--white);padding:1rem 1.25rem;border-radius:var(--radius-sm);border:1px solid var(--border);">
+      <span style="font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-right:.5rem;">Legend:</span>
+      ${Object.entries({dsa:'DSA',dbms:'DBMS',os:'OS',cn:'CN',toc:'TOC'}).map(([k,v])=>`<div style="display:flex;align-items:center;gap:6px;"><div style="width:24px;height:16px;border-radius:4px;background:${TT[k].bg};border:1px solid ${TT[k].c}30;"></div><span style="font-size:12px;font-weight:700;color:${TT[k].c};">${v}</span></div>`).join('')}
+    </div>`;
+}
+
+// ===================== ATTENDANCE =====================
+function renderAttendance(){
+  function budget(s){
+    if(s.pct>=75){const n=Math.max(0,Math.floor((s.present-.75*s.total)/.25));return{cls:'safe',msg:`✅ You can skip ${n} more class${n!==1?'es':''} safely`};}
+    if(s.pct>=70)return{cls:'warn',msg:`⚡ Attend ${Math.ceil(.75*(s.total+5)-s.present)} of next 5 classes to stay safe`};
+    return{cls:'danger',msg:`🚨 Attend next ${Math.ceil(.75*(s.total+10)-s.present)} classes without missing any`};
+  }
+  document.getElementById('page-attendance').innerHTML=`
+    <div class="page-header"><div class="page-title">Attendance Tracker</div><span class="badge badge-amber" style="font-size:12px;padding:5px 14px;">Avg ${DATA.stats.attendance}% · 2 at risk</span></div>
+    <div class="grid-auto">
+      ${DATA.attendance.map(s=>{
+        const b=budget(s);
+        const pctColor=s.pct>=75?'#059669':s.pct>=70?'#d97706':'#dc2626';
+        return`<div class="att-card ${s.status||''}">
+          <div class="att-card-accent" style="background:${s.grad};"></div>
+          <div class="att-subject-name">${s.subject}</div>
+          <div class="att-subject-meta">${s.faculty} · ${s.code}</div>
+          <div class="att-big" style="color:${pctColor};">${s.pct}%</div>
+          <div class="att-big-label">${s.pct<75?(s.pct<70?'⚠️ Below minimum threshold':'⚡ Getting close to limit'):'✅ Looking good'}</div>
+          <div class="att-track"><div class="att-fill" style="width:${s.pct}%;background:${s.grad};"></div></div>
+          <div class="att-mini-grid">
+            <div class="att-mini"><div class="att-mini-n" style="color:var(--green);">${s.present}</div><div class="att-mini-l">Present</div></div>
+            <div class="att-mini"><div class="att-mini-n" style="color:var(--red);">${s.absent}</div><div class="att-mini-l">Absent</div></div>
+            <div class="att-mini"><div class="att-mini-n">${s.total}</div><div class="att-mini-l">Total</div></div>
+          </div>
+          <div class="att-budget ${b.cls}">${b.msg}</div>
+        </div>`;}).join('')}
+    </div>`;
+}
+
+// ===================== PLANNER =====================
+function renderPlanner(){
+  const {days,tasks,todayIdx}=DATA.planner;
+  document.getElementById('page-planner').innerHTML=`
+    <div class="page-header">
+      <div class="page-title">Academic Planner</div>
+      <button class="btn btn-primary" style="font-size:12px;" onclick="alert('✨ AI is replanning your week based on weak topics and attendance data...')">✨ AI Replan</button>
+    </div>
+    <div class="section-label">This Week — March 16–22, 2026</div>
+    <div class="planner-week">
+      ${days.map((day,i)=>`
+        <div class="planner-day ${i===todayIdx?'today':''}">
+          <div class="planner-day-lbl">${day}</div>
+          ${(tasks[i]||[]).map(t=>`<div class="planner-task" style="background:${t.bg};color:${t.c};">${t.t}</div>`).join('')}
+        </div>`).join('')}
+    </div>
+    <div class="card">
+      <div class="card-title">✨ AI Study Suggestions <span class="badge badge-violet">Based on weak topics</span></div>
+      <div class="alert-item urgent"><div class="alert-icon">🔴</div><div><div class="alert-text"><strong>OS Process Scheduling</strong> — Your weakest topic (34%). Allocate 2 hours before Thursday. Use GATE PYQs for practice.</div></div></div>
+      <div class="alert-item warn"><div class="alert-icon">🟡</div><div><div class="alert-text"><strong>CN TCP/IP Headers</strong> — Medium weakness (42%). Review header fields and checksum calculation. 1 hour total.</div></div></div>
+      <div class="alert-item info"><div class="alert-icon">🟢</div><div><div class="alert-text"><strong>DSA Dynamic Programming</strong> — Good progress (81%). Just revise memoisation patterns before end-sem.</div></div></div>
+    </div>`;
+}
+
+// ===================== DOUBT SOLVER =====================
+function renderDoubt(){
+  document.getElementById('page-doubt').innerHTML=`
+    <div class="page-header"><div class="page-title">AI Doubt Solver</div></div>
+    <div class="chat-container">
+      <div class="chat-header">
+        <div class="chat-header-icon">🤖</div>
+        <div><div class="chat-header-title">CampusOne AI Tutor</div><div class="chat-header-sub">CSE AIML Sem 1 · Maths · Physics · Programming · Basics</div></div>
+        <div class="ai-chip" style="margin-left:auto;font-size:11px;padding:5px 12px;"><div class="ai-dot"></div> Powered by Claude</div>
+      </div>
+      <div class="chat-messages" id="chatMessages">
+        <div class="msg msg-ai">
+          <div class="msg-ai-name">CampusOne AI</div>
+          Hi Shreta! 👋 I'm your 24/7 AI tutor for CSE AIML Sem 1. Ask me anything — DSA, Operating Systems, DBMS, Computer Networks, or Theory of Computation. I'll give you clear, exam-focused answers! 🎓
+        </div>
+      </div>
+      <div class="chat-chips" id="chatChips">
+        ${DATA.chatSuggestions.map(s=>`<button class="chip" onclick="chatSuggest('${s}')">${s}</button>`).join('')}
+      </div>
+      <div class="chat-input-row">
+        <input class="chat-input" id="chatInput" placeholder="Ask your doubt here..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();chatSend();}"/>
+        <button class="chat-send" id="chatSendBtn" onclick="chatSend()">Send ✈️</button>
+      </div>
+    </div>`;
+  if(ChatState.history.length>0){
+    const msgs=document.getElementById('chatMessages');
+    ChatState.history.forEach(m=>{
+      const d=document.createElement('div');
+      d.className='msg '+(m.role==='user'?'msg-user':'msg-ai');
+      d.innerHTML=m.role==='user'?m.content:`<div class="msg-ai-name">CampusOne AI</div>${m.content.replace(/\n/g,'<br>')}`;
+      msgs.appendChild(d);
+    });
+    msgs.scrollTop=msgs.scrollHeight;
+  }
+}
+function chatSuggest(t){document.getElementById('chatInput').value=t;document.getElementById('chatChips').style.display='none';chatSend();}
+// ===================== GEMINI AI INTEGRATION =====================
+// 👇 PASTE YOUR GEMINI API KEY BETWEEN THE QUOTES BELOW
+const GEMINI_API_KEY = "AIzaSyAgs2qQ_ZsQkmTdRe_KV9_hujgSe2wh-bE";
+// ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+// Try models in order — fallback automatically if one is quota-limited
+const GEMINI_MODELS = [
+  'gemini-1.5-flash',
+  'gemini-1.5-flash-8b',
+  'gemini-1.0-pro'
+];
+
+const GEMINI_SYSTEM = `You are CampusOne AI, a friendly and expert academic tutor for Shreta Ojha, a CSE AIML Semester 1 student at an Indian engineering college.
+Your role:
+- Answer academic doubts clearly and concisely (under 220 words)
+- Focus on CSE AIML Sem 1 topics: Programming basics (C/Python), Mathematics, Physics, Data Structures fundamentals, Digital Logic, and general computer science concepts
+- Use simple language suitable for a first-semester student
+- Add relevant emojis sparingly to keep it engaging
+- Always end with an Exam tip or Key takeaway
+- Be warm, encouraging, and supportive
+- Format with **bold** for key terms and newlines for readability`;
+
+// ---- Local fallback knowledge base (used when API quota is exceeded) ----
+const LOCAL_KB = [
+  {k:["binary search","search","sorted","log n"],a:`<b>Binary Search</b> 🔍<br><br>Searches a <b>sorted array</b> by halving the search space each time.<br><br><b>Steps:</b><br>1. Find the middle element<br>2. If target = mid → Found! ✅<br>3. If target &lt; mid → search left half<br>4. If target &gt; mid → search right half<br>5. Repeat until found or empty<br><br><b>Time Complexity:</b> O(log n) — much faster than linear search O(n)!<br><br>🎯 <b>Exam tip:</b> Binary search ONLY works on sorted arrays. Always mention this!`},
+  {k:["linked list","node","pointer","singly","doubly"],a:`<b>Linked List</b> 🔗<br><br>A linear data structure where each element (node) contains <b>data</b> + a <b>pointer</b> to the next node.<br><br><b>Types:</b><br>• <b>Singly</b> — each node points to next only<br>• <b>Doubly</b> — each node points to next AND previous<br>• <b>Circular</b> — last node points back to first<br><br><b>Advantages over Array:</b><br>✅ Dynamic size<br>✅ O(1) insertion/deletion at head<br>❌ No random access (no indexing)<br><br>🎯 <b>Exam tip:</b> Arrays = contiguous memory. Linked lists = scattered memory connected by pointers.`},
+  {k:["stack","lifo","push","pop","peek"],a:`<b>Stack — LIFO Data Structure</b> 📚<br><br><b>LIFO = Last In, First Out</b> — like a stack of plates! 🍽️<br><br><b>Operations:</b><br>• <b>push(x)</b> — add element on top → O(1)<br>• <b>pop()</b> — remove top element → O(1)<br>• <b>peek()</b> — view top without removing → O(1)<br><br><b>Real-world uses:</b><br>• Undo/Redo in editors<br>• Function call stack in programs<br>• Browser back button<br>• Balanced parentheses check<br><br>🎯 <b>Exam tip:</b> Stack = recursion. Any recursive problem can be solved with a stack iteratively!`},
+  {k:["queue","fifo","enqueue","dequeue"],a:`<b>Queue — FIFO Data Structure</b> 🎟️<br><br><b>FIFO = First In, First Out</b> — like a ticket counter queue!<br><br><b>Operations:</b><br>• <b>enqueue(x)</b> — add at rear → O(1)<br>• <b>dequeue()</b> — remove from front → O(1)<br>• <b>front()</b> — view front element → O(1)<br><br><b>Real-world uses:</b><br>• CPU process scheduling<br>• Print spooler<br>• BFS graph traversal<br>• Ticket booking systems<br><br>🎯 <b>Exam tip:</b> Queue = BFS. Stack = DFS. Remember this for graph traversal questions!`},
+  {k:["sorting","bubble","merge","quick","insertion","time complexity","algorithm"],a:`<b>Sorting Algorithms</b> 📊<br><br><table style="font-size:11px;width:100%;border-collapse:collapse;"><tr style="background:#f3f4f6;"><th style="padding:4px 8px;text-align:left;">Algorithm</th><th style="padding:4px 8px;">Best</th><th style="padding:4px 8px;">Worst</th><th style="padding:4px 8px;">Stable?</th></tr><tr><td style="padding:4px 8px;"><b>Bubble</b></td><td style="padding:4px 8px;text-align:center;">O(n)</td><td style="padding:4px 8px;text-align:center;">O(n²)</td><td style="padding:4px 8px;text-align:center;">✅</td></tr><tr style="background:#f9fafb;"><td style="padding:4px 8px;"><b>Insertion</b></td><td style="padding:4px 8px;text-align:center;">O(n)</td><td style="padding:4px 8px;text-align:center;">O(n²)</td><td style="padding:4px 8px;text-align:center;">✅</td></tr><tr><td style="padding:4px 8px;"><b>Merge</b></td><td style="padding:4px 8px;text-align:center;">O(n log n)</td><td style="padding:4px 8px;text-align:center;">O(n log n)</td><td style="padding:4px 8px;text-align:center;">✅</td></tr><tr style="background:#f9fafb;"><td style="padding:4px 8px;"><b>Quick</b></td><td style="padding:4px 8px;text-align:center;">O(n log n)</td><td style="padding:4px 8px;text-align:center;">O(n²)</td><td style="padding:4px 8px;text-align:center;">❌</td></tr></table><br>🎯 <b>Exam tip:</b> Merge Sort = best for linked lists. Quick Sort = fastest in practice. Insertion Sort = best for nearly sorted data!`},
+  {k:["bfs","dfs","graph","traversal","breadth","depth"],a:`<b>BFS vs DFS</b> 🌐<br><br><b>BFS — Breadth First Search</b><br>• Uses a <b>Queue</b><br>• Visits level by level<br>• Finds shortest path in unweighted graphs<br>• Time: O(V + E)<br><br><b>DFS — Depth First Search</b><br>• Uses a <b>Stack</b> (or recursion)<br>• Goes deep before backtracking<br>• Used for cycle detection, topological sort<br>• Time: O(V + E)<br><br>🎯 <b>Exam tip:</b> BFS = shortest path. DFS = exploring all paths. Both time complexities are O(V+E)!`},
+  {k:["array","index","static","contiguous"],a:`<b>Arrays</b> 📋<br><br>An array stores elements of the <b>same type</b> in <b>contiguous memory</b> locations.<br><br><b>Key properties:</b><br>• Fixed size (static array)<br>• O(1) access by index<br>• O(n) insertion/deletion (shifting needed)<br>• Cache-friendly (contiguous memory)<br><br><b>Declaration in C:</b><br><code style="background:#f3f4f6;padding:2px 6px;border-radius:4px;">int arr[5] = {1, 2, 3, 4, 5};</code><br><br><b>Index starts at 0</b> — arr[0] is the first element!<br><br>🎯 <b>Exam tip:</b> Array vs Linked List — arrays win on access speed, linked lists win on insertions/deletions!`},
+  {k:["recursion","base case","call stack","factorial","fibonacci"],a:`<b>Recursion</b> 🔄<br><br>A function that <b>calls itself</b> to solve a smaller version of the same problem.<br><br><b>Two essential parts:</b><br>1. <b>Base case</b> — stops the recursion (prevents infinite loop)<br>2. <b>Recursive case</b> — calls itself with smaller input<br><br><b>Example — Factorial:</b><br><code style="background:#f3f4f6;padding:2px 6px;border-radius:4px;">fact(0) = 1 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;← base case</code><br><code style="background:#f3f4f6;padding:2px 6px;border-radius:4px;">fact(n) = n × fact(n-1) ← recursive</code><br><br>⚠️ Without a base case → <b>infinite recursion → Stack Overflow!</b><br><br>🎯 <b>Exam tip:</b> Every recursive solution has an equivalent iterative solution using a Stack.`},
+  {k:["pointer","address","memory","c language","c programming"],a:`<b>Pointers in C</b> 📍<br><br>A pointer is a variable that stores the <b>memory address</b> of another variable.<br><br><b>Syntax:</b><br><code style="background:#f3f4f6;padding:2px 6px;border-radius:4px;">int x = 10;</code><br><code style="background:#f3f4f6;padding:2px 6px;border-radius:4px;">int *p = &x; &nbsp;// p stores address of x</code><br><code style="background:#f3f4f6;padding:2px 6px;border-radius:4px;">printf("%d", *p); // prints 10</code><br><br><b>Key operators:</b><br>• <b>&</b> — address-of operator (gets address)<br>• <b>*</b> — dereference operator (gets value at address)<br><br>🎯 <b>Exam tip:</b> Pointers are the foundation of dynamic memory, linked lists, and trees in C!`},
+  {k:["loop","for","while","iteration","do while"],a:`<b>Loops in Programming</b> 🔁<br><br>Loops repeat a block of code multiple times.<br><br><b>For Loop</b> — when you know the count:<br><code style="background:#f3f4f6;padding:2px 6px;border-radius:4px;">for(i=0; i&lt;5; i++) { ... }</code><br><br><b>While Loop</b> — when condition-based:<br><code style="background:#f3f4f6;padding:2px 6px;border-radius:4px;">while(x &gt; 0) { x--; }</code><br><br><b>Do-While Loop</b> — runs at least once:<br><code style="background:#f3f4f6;padding:2px 6px;border-radius:4px;">do { ... } while(condition);</code><br><br>🎯 <b>Exam tip:</b> Do-while always executes the body at least once, even if the condition is false from the start!`},
+  {k:["oop","object","class","inheritance","polymorphism","encapsulation"],a:`<b>Object-Oriented Programming (OOP)</b> 🏗️<br><br><b>4 Pillars of OOP:</b><br><br>🔹 <b>Encapsulation</b> — Wrapping data + methods in a class. Hides internal details.<br>🔹 <b>Inheritance</b> — Child class inherits properties from parent class. Promotes reuse.<br>🔹 <b>Polymorphism</b> — Same method name, different behaviour. (overloading / overriding)<br>🔹 <b>Abstraction</b> — Hiding complex implementation, showing only essentials.<br><br><b>Example:</b> A Car class has attributes (color, speed) and methods (drive, brake).<br><br>🎯 <b>Exam tip:</b> Remember the 4 pillars as EIPA — Encapsulation, Inheritance, Polymorphism, Abstraction!`},
+  {k:["time complexity","big o","space complexity","notation","o(n)","o(1)"],a:`<b>Time & Space Complexity</b> ⏱️<br><br><b>Big-O Notation</b> measures how an algorithm scales with input size n.<br><br><b>Common complexities (best → worst):</b><br>• <b>O(1)</b> — Constant: array access<br>• <b>O(log n)</b> — Logarithmic: binary search<br>• <b>O(n)</b> — Linear: linear search<br>• <b>O(n log n)</b> — Merge sort, Quick sort<br>• <b>O(n²)</b> — Bubble, Insertion sort<br>• <b>O(2ⁿ)</b> — Exponential: recursive Fibonacci<br><br><b>Space Complexity</b> = extra memory used by the algorithm.<br><br>🎯 <b>Exam tip:</b> Always analyse both time AND space complexity. Interviewers love this!`}
+];
+
+function localFallback(q) {
+  const lower = q.toLowerCase();
+  let best = null, bestScore = 0;
+  for (const item of LOCAL_KB) {
+    const score = item.k.filter(k => lower.includes(k)).length;
+    if (score > bestScore) { bestScore = score; best = item; }
+  }
+  if (best && bestScore > 0) return best.a;
+  return `Great question, Shreta! 🌟 For <b>"${q}"</b>:<br><br>• Start with the definition and basic concept<br>• Find real-world analogies to understand it better<br>• Practice with 3–5 simple examples<br>• Then solve past exam questions on this topic<br><br>💡 <b>Study tip:</b> If you can explain it in simple words to someone else, you've truly understood it! Ask me something more specific and I'll give you a detailed answer. 💪`;
+}
+
+function formatGeminiText(text) {
+  return text
+    .replace(/\*\*(.*?)\*\*/g, '<b>$1</b>')
+    .replace(/\*(.*?)\*/g, '<i>$1</i>')
+    .replace(/`(.*?)`/g, '<code style="background:#f3f4f6;padding:1px 5px;border-radius:4px;font-size:12px;">$1</code>')
+    .replace(/\n\n/g, '<br><br>')
+    .replace(/\n/g, '<br>')
+    .replace(/#{1,3} (.*?)(<br>|$)/g, '<b style="font-size:14px;">$1</b><br>');
+}
+
+async function callGemini(userMessage, modelIndex = 0) {
+  if (modelIndex >= GEMINI_MODELS.length) throw new Error('ALL_MODELS_EXHAUSTED');
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODELS[modelIndex]}:generateContent?key=${GEMINI_API_KEY}`;
+  const geminiHistory = [];
+  for (let i = 0; i < ChatState.history.length - 1; i++) {
+    const m = ChatState.history[i];
+    geminiHistory.push({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] });
+  }
+  const body = {
+    system_instruction: { parts: [{ text: GEMINI_SYSTEM }] },
+    contents: [...geminiHistory, { role: 'user', parts: [{ text: userMessage }] }],
+    generationConfig: { temperature: 0.7, maxOutputTokens: 512 }
+  };
+  const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  if (res.status === 429 || res.status === 503) {
+    // Quota exceeded — try next model automatically
+    return callGemini(userMessage, modelIndex + 1);
+  }
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err?.error?.message || 'API error');
+  }
+  const data = await res.json();
+  const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || null;
+  if (!raw) throw new Error('EMPTY_RESPONSE');
+  return formatGeminiText(raw);
+}
+
+async function chatSend() {
+  const input = document.getElementById('chatInput');
+  const btn = document.getElementById('chatSendBtn');
+  const text = (input.value || '').trim();
+  if (!text || ChatState.isLoading) return;
+
+  input.value = '';
+  document.getElementById('chatChips').style.display = 'none';
+  ChatState.isLoading = true;
+  if (btn) btn.disabled = true;
+
+  const msgs = document.getElementById('chatMessages');
+  const uDiv = document.createElement('div');
+  uDiv.className = 'msg msg-user';
+  uDiv.textContent = text;
+  msgs.appendChild(uDiv);
+  ChatState.history.push({ role: 'user', content: text });
+
+  const tDiv = document.createElement('div');
+  tDiv.className = 'msg msg-ai';
+  tDiv.innerHTML = '<div class="msg-ai-name">CampusOne AI</div><div class="typing"><span></span><span></span><span></span></div>';
+  msgs.appendChild(tDiv);
+  msgs.scrollTop = msgs.scrollHeight;
+
+  let reply = '';
+  let source = 'Gemini';
+
+  try {
+    if (!GEMINI_API_KEY || GEMINI_API_KEY === 'YOUR_GEMINI_API_KEY_HERE') {
+      throw new Error('NO_KEY');
+    }
+    reply = await callGemini(text);
+    source = 'Gemini ✨';
+  } catch (err) {
+    // Silently fall back to local KB — no ugly error shown
+    reply = localFallback(text);
+    source = 'CampusOne AI';
+  }
+
+  ChatState.history.push({ role: 'assistant', content: reply });
+  tDiv.innerHTML = `<div class="msg-ai-name">${source}</div>${reply}`;
+  msgs.scrollTop = msgs.scrollHeight;
+  ChatState.isLoading = false;
+  if (btn) btn.disabled = false;
+  if (input) input.focus();
+}
+
+// ===================== WEAK TOPICS =====================
+function renderWeakTopics(){
+  const weak=DATA.weakTopics.filter(t=>t.level==='weak');
+  const tips={"Process Scheduling":"Watch a GATE 2024 lecture on CPU scheduling (45 min) → Solve 15 PYQs → Take the micro-quiz. Target: 70% mastery in 4 days.","TCP/IP Headers":"Draw the full IPv4 header by hand once. Use flashcards for each field. Focus on flag bits and TTL. 1–2 hours total.","NFA Conversion":"Practice ε-NFA to DFA step by step. Use Thompson's construction. Solve 5 conversion exercises from PYQs."};
+  document.getElementById('page-weaktopics').innerHTML=`
+    <div class="page-header"><div class="page-title">Weak-Topic Analysis</div><span class="badge badge-red" style="font-size:12px;padding:5px 14px;">🔥 ${weak.length} critical areas</span></div>
+    <div style="display:flex;gap:1rem;margin-bottom:1.25rem;flex-wrap:wrap;background:var(--white);padding:1rem 1.25rem;border-radius:var(--radius-sm);box-shadow:var(--shadow);border:1px solid var(--border);">
+      <div style="display:flex;align-items:center;gap:7px;"><div style="width:14px;height:14px;border-radius:50%;background:linear-gradient(135deg,#f093fb,#f5576c);"></div><span style="font-size:12px;font-weight:700;color:#991b1b;">Weak (&lt;55%)</span></div>
+      <div style="display:flex;align-items:center;gap:7px;"><div style="width:14px;height:14px;border-radius:50%;background:linear-gradient(135deg,#fccb90,#d57eeb);"></div><span style="font-size:12px;font-weight:700;color:#92400e;">Average (55–74%)</span></div>
+      <div style="display:flex;align-items:center;gap:7px;"><div style="width:14px;height:14px;border-radius:50%;background:linear-gradient(135deg,#43e97b,#38f9d7);"></div><span style="font-size:12px;font-weight:700;color:#065f46;">Strong (75%+)</span></div>
+    </div>
+    <div class="section-label">Mastery Heat Map — Sem 1 (hover to interact)</div>
+    <div class="heatmap-grid">
+      ${DATA.weakTopics.map(t=>`<div class="topic-cell topic-${t.level}"><div class="topic-cell-name">${t.name}</div><div class="topic-cell-score">${t.score}%</div><div class="topic-cell-lbl">${t.level}</div></div>`).join('')}
+    </div>
+    <div class="card">
+      <div class="card-title">🤖 AI Recovery Plan <span class="badge badge-red">Auto-generated for you</span></div>
+      ${weak.map((t,i)=>`
+        <div style="display:flex;gap:13px;align-items:flex-start;padding:14px;background:linear-gradient(135deg,#fff5f5,#fff0f0);border:1.5px solid #fecaca;border-radius:var(--radius-sm);${i<weak.length-1?'margin-bottom:11px;':''}">
+          <div style="width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#f093fb,#f5576c);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;box-shadow:0 4px 12px rgba(240,147,251,.3);">📌</div>
+          <div>
+            <div style="font-size:13px;font-weight:800;color:#991b1b;margin-bottom:4px;">${t.name} — Priority ${i+1} &nbsp;<span style="background:#fee2e2;color:#991b1b;font-size:10px;padding:2px 8px;border-radius:999px;">${t.score}% mastery</span></div>
+            <div style="font-size:12px;color:var(--muted);line-height:1.6;font-weight:500;">${tips[t.name]||'Review this topic in your textbook and solve 10 practice problems.'}</div>
+            <button class="btn btn-ghost" style="font-size:11px;padding:5px 12px;margin-top:9px;border-radius:8px;" onclick="App.navigate('doubt')">Ask AI Tutor →</button>
+          </div>
+        </div>`).join('')}
+    </div>`;
+}
+
+// ===================== PLACEMENT =====================
+function renderPlacement(){
+  const p=DATA.placement;const circ=226;const offset=circ-(circ*p.readiness/100);
+  document.getElementById('page-placement').innerHTML=`
+    <div class="page-header">
+      <div class="page-title">Placement Roadmap</div>
+      <div class="ai-chip"><div class="ai-dot"></div> ${p.readiness}% Placement Ready</div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Your Journey — ${p.track} <span class="badge badge-amber">Sem 1</span></div>
+        <div class="roadmap">
+          ${p.semesters.map(s=>`
+            <div class="roadmap-sem ${s.status}">
+              <div class="roadmap-sem-title" style="${s.status==='curr'?'color:#ea580c;':s.status==='done'?'color:#059669;':''}">${s.label}</div>
+              ${s.tasks.map(t=>`<div class="roadmap-task ${t.done?'done':t.active?'active':''}">${t.done?'✅':t.active?'🔄':'⭕'} ${t.text}</div>`).join('')}
+            </div>`).join('')}
+        </div>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:1rem;">
+          <div class="card-title">Readiness Score</div>
+          <div style="display:flex;gap:1.35rem;align-items:center;margin-bottom:1rem;">
+            <div class="ring-wrap">
+              <svg width="86" height="86" viewBox="0 0 86 86">
+                <circle cx="43" cy="43" r="36" fill="none" stroke="var(--bg)" stroke-width="9"/>
+                <circle cx="43" cy="43" r="36" fill="none" stroke="url(#pg)" stroke-width="9" stroke-dasharray="${circ}" stroke-dashoffset="${offset}" stroke-linecap="round"/>
+                <defs><linearGradient id="pg" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#667eea"/><stop offset="100%" stop-color="#764ba2"/></linearGradient></defs>
+              </svg>
+              <div class="ring-val">${p.readiness}%</div>
+            </div>
+            <div style="flex:1;font-size:12px;font-weight:600;line-height:2;">
+              <div style="color:#dc2626;">🔴 System Design — not started</div>
+              <div style="color:#d97706;">🟡 LeetCode Medium — 35% done</div>
+              <div style="color:#d97706;">🟡 Resume — draft in progress</div>
+              <div style="color:#059669;">🟢 DSA basics — solid foundation</div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">🏢 Target Companies</div>
+          ${p.companies.map(c=>`<div class="company-row"><span style="font-weight:700;">${c.name}</span><span class="badge badge-${c.badge}">${c.level}</span></div>`).join('')}
+        </div>
+      </div>
+    </div>`;
+}
+
+// ===================== WELLNESS =====================
+function renderWellness(){
+  const w=DATA.wellness;
+  document.getElementById('page-wellness').innerHTML=`
+    <div class="page-header"><div class="page-title">Wellness Check-in</div><span class="badge badge-green" style="font-size:12px;padding:5px 14px;">Week 11 of Semester</span></div>
+    <div class="section-label">This week's mood log</div>
+    <div class="mood-week" style="margin-bottom:1.5rem;">
+      ${w.week.map(d=>`<div class="mood-day ${d.isToday?'today':''}"><div class="mood-day-lbl">${d.day}</div><div class="mood-emoji" ${d.isToday?'id="todayEmoji"':''}>${d.emoji}</div></div>`).join('')}
+    </div>
+    <div class="section-label">How are you feeling today?</div>
+    <div class="mood-btns">
+      ${w.moodOptions.map(m=>`<button class="mood-btn" onclick="selectMood(this,'${m.emoji}')"><span style="font-size:26px;">${m.emoji}</span><span>${m.label}</span></button>`).join('')}
+    </div>
+    <div class="wellness-tip" id="wellnessTip"><div class="wellness-tip-lbl">✨ AI Tip For You</div><div id="wellnessTipText"></div></div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">📊 Stress Indicators</div>
+        ${w.stressMetrics.map(m=>`
+          <div class="bar-row">
+            <div class="bar-label" style="width:120px;">${m.label}</div>
+            <div class="bar-wrap"><div class="bar-fill" style="width:${m.val}%;background:${m.grad};"></div></div>
+            <div class="bar-pct" style="color:${m.color};font-weight:800;">${m.display}</div>
+          </div>`).join('')}
+      </div>
+      <div class="card">
+        <div class="card-title">💡 Wellbeing Insights</div>
+        <div class="alert-item warn"><div class="alert-icon">🌙</div><div><div class="alert-text">Average sleep 6 hrs — below recommended 7–8 hrs for optimal study retention.</div></div></div>
+        <div class="alert-item info"><div class="alert-icon">🧘</div><div><div class="alert-text">2 weeks of consistent check-ins! That self-awareness is a superpower.</div></div></div>
+        <div class="alert-item urgent"><div class="alert-icon">📚</div><div><div class="alert-text">Exam stress elevated. AI Planner has added short breaks to your study schedule.</div></div></div>
+      </div>
+    </div>`;
+}
+function selectMood(btn,emoji){
+  document.querySelectorAll('.mood-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  const te=document.getElementById('todayEmoji');if(te)te.textContent=emoji;
+  document.getElementById('wellnessTipText').textContent=DATA.wellness.moodTips[emoji]||'';
+  const tip=document.getElementById('wellnessTip');tip.style.display='block';
+}
+
+// ===================== ALERTS =====================
+function renderAlerts(){
+  const a=DATA.alerts;
+  function sec(title,items,type,badge){
+    return`<div class="card" style="margin-bottom:1rem;"><div class="card-title">${title}<span class="badge badge-${badge}">${items.length}</span></div>${items.map(i=>`<div class="alert-item ${type}"><div class="alert-icon">${i.icon}</div><div><div class="alert-text">${i.text}</div><div class="alert-time">${i.time}</div></div></div>`).join('')}</div>`;
+  }
+  document.getElementById('page-alerts').innerHTML=`
+    <div class="page-header">
+      <div class="page-title">Smart Alerts</div>
+      <button class="btn btn-ghost" style="font-size:12px;" onclick="document.querySelectorAll('.alert-item').forEach(e=>e.style.opacity='.3');this.textContent='✓ All read';this.disabled=true;">Mark all read</button>
+    </div>
+    ${sec('🔴 Urgent',a.urgent,'urgent','red')}
+    ${sec('🟡 Warnings',a.warn,'warn','amber')}
+    ${sec('🟢 Info',a.info,'info','blue')}`;
+}
+
+// ===================== BOOT =====================
+document.addEventListener('DOMContentLoaded',()=>App.init());
+</script>
+</body>
+</html>
